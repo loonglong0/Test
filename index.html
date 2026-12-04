@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Góc Học Tập - Tài Liệu & Trắc Nghiệm</title>
+  <!-- Thư viện KaTeX để hiển thị công thức Toán -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 40px; }
+
+    /* Header & Tabs */
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      padding: 24px 16px;
+      text-align: center;
+    }
+    header h1 { font-size: 1.6rem; margin-bottom: 6px; }
+    header p { font-size: 0.95rem; opacity: 0.9; }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: -20px auto 24px;
+      padding: 0 16px;
+      max-width: 600px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: white;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      transition: 0.2s;
+    }
+    .tab-btn.active { background: var(--primary); color: white; }
+
+    .container { max-width: 800px; margin: 0 auto; padding: 0 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Bộ lọc môn học */
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .filter-btn {
+      padding: 6px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 20px;
+      background: white;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    /* Thẻ tài liệu */
+    .doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .doc-card {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #dbeafe;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      width: fit-content;
+    }
+    .doc-card h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .doc-card p { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; }
+    .doc-link {
+      display: inline-block;
+      text-align: center;
+      padding: 9px 14px;
+      background: var(--primary);
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .doc-link:hover { background: var(--primary-dark); }
+
+    /* Khu vực Trắc nghiệm */
+    .quiz-box {
+      background: var(--card);
+      padding: 22px;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    .quiz-header { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
+    .question-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 18px; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .option-btn {
+      text-align: left;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      background: white;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+    .option-btn.correct { border-color: var(--success); background: #dcfce7; color: #14532d; }
+    .option-btn.wrong { border-color: var(--danger); background: #fee2e2; color: #7f1d1d; }
+    .explain {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .next-btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: white;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+    }
+    .result-box { text-align: center; padding: 20px 0; }
+    .result-score { font-size: 2.2rem; font-weight: 700; color: var(--primary); margin: 10px 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📚 Góc Học Tập</h1>
+  <p>Kho tài liệu chọn lọc & Luyện trắc nghiệm nhanh</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('docs', this)">📂 Tài liệu</button>
+  <button class="tab-btn" onclick="switchTab('quiz', this)">⚡ Trắc nghiệm nhanh</button>
+</div>
+
+<div class="container">
+  <!-- TAB 1: TÀI LIỆU -->
+  <div id="docs" class="section active">
+    <div class="filters" id="filter-bar"></div>
+    <div class="doc-grid" id="doc-list"></div>
+  </div>
+
+  <!-- TAB 2: TRẮC NGHIỆM -->
+  <div id="quiz" class="section">
+    <div class="quiz-box" id="quiz-container"></div>
+  </div>
+</div>
+
+<script>
+  /* =========================================================
+     1. KHU VỰC CHỈNH SỬA TÀI LIỆU (Thêm/Sửa tại đây)
+     ========================================================= */
+  const documents = [
+    {
+      title: "Tổng hợp công thức Hàm số bậc hai",
+      subject: "Toán",
+      desc: "Tóm tắt đỉnh parabol, trục đối xứng và bảng biến thiên ngắn gọn.",
+      link: "https://drive.google.com/" // Thay bằng link Google Drive/PDF của bạn
+    },
+    {
+      title: "Từ vựng trọng tâm Unit 1 - 5",
+      subject: "Tiếng Anh",
+      desc: "Bảng từ vựng kèm phiên âm và ví dụ dễ nhớ.",
+      link: "https://drive.google.com/"
+    },
+    {
+      title: "Bảng tuần hoàn & Liên kết hóa học",
+      subject: "Hóa học",
+      desc: "Mẹo xác định nhanh loại liên kết ion và cộng hóa trị.",
+      link: "https://drive.google.com/"
+    }
+  ];
+
+  /* =========================================================
+     2. KHU VỰC CHỈNH SỬA CÂU HỎI TRẮC NGHIỆM (Hỗ trợ LaTeX $...$)
+     ========================================================= */
+  const quizData = [
+    {
+      q: "Tập nghiệm của phương trình $x^2 - 5x + 6 = 0$ là:",
+      options: ["$S = \\{2; 3\\}$", "$S = \\{-2; -3\\}$", "$S = \\{1; 6\\}$", "$S = \\{-1; 6\\}$"],
+      answer: 0, // Đáp án đúng tính từ 0 (0=A, 1=B, 2=C, 3=D)
+      explain: "Ta có $x^2 - 5x + 6 = (x - 2)(x - 3) = 0 \\Leftrightarrow x = 2$ hoặc $x = 3$."
+    },
+    {
+      q: "Đỉnh $I$ của parabol $y = x^2 - 4x + 3$ có tọa độ là:",
+      options: ["$I(2; -1)$", "$I(-2; 15)$", "$I(4; 3)$", "$I(2; 1)$"],
+      answer: 0,
+      explain: "Hoành độ đỉnh $x_I = -\\frac{b}{2a} = \\frac{4}{2} = 2$. Thay vào hàm số được $y_I = 2^2 - 4(2) + 3 = -1$."
+    },
+    {
+      q: "Choose the correct word: She ______ to school by bus every day.",
+      options: ["go", "goes", "going", "went"],
+      answer: 1,
+      explain: "Thì hiện tại đơn (có 'every day'), chủ ngữ ngôi thứ 3 số ít 'She' nên động từ thêm 'es' -> goes."
+    }
+  ];
+
+  /* =========================================================
+     PHẦN XỬ LÝ LOGIC (Không cần sửa nếu chưa rành)
+     ========================================================= */
+  function renderMath() {
+    if (window.renderMathInElement) {
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ]
+      });
+    }
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+    renderMath();
+  }
+
+  // Hiển thị bộ lọc và tài liệu
+  const subjects = ["Tất cả", ...new Set(documents.map(d => d.subject))];
+  let currentSubject = "Tất cả";
+
+  function renderFilters() {
+    const bar = document.getElementById('filter-bar');
+    bar.innerHTML = subjects.map(sub => `
+      <button class="filter-btn ${sub === currentSubject ? 'active' : ''}" onclick="filterDocs('${sub}')">${sub}</button>
+    `).join('');
+  }
+
+  function filterDocs(sub) {
+    currentSubject = sub;
+    renderFilters();
+    const list = document.getElementById('doc-list');
+    const filtered = sub === "Tất cả" ? documents : documents.filter(d => d.subject === sub);
+    list.innerHTML = filtered.map(d => `
+      <div class="doc-card">
+        <div>
+          <span class="badge">${d.subject}</span>
+          <h3>${d.title}</h3>
+          <p>${d.desc}</p>
+        </div>
+        <a href="${d.link}" target="_blank" class="doc-link">Xem / Tải tài liệu ↗</a>
+      </div>
+    `).join('');
+  }
+
+  // Xử lý trắc nghiệm
+  let currentQ = 0;
+  let score = 0;
+
+  function loadQuestion() {
+    const box = document.getElementById('quiz-container');
+    if (currentQ >= quizData.length) {
+      box.innerHTML = `
+        <div class="result-box">
+          <h2>🎉 Hoàn thành bài tập!</h2>
+          <div class="result-score">${score} / ${quizData.length}</div>
+          <p>Bạn đã trả lời đúng ${Math.round((score / quizData.length) * 100)}% số câu hỏi.</p>
+          <button class="next-btn" style="display:block" onclick="restartQuiz()">Làm lại từ đầu</button>
+        </div>
+      `;
+      return;
+    }
+
+    const item = quizData[currentQ];
+    const labels = ["A", "B", "C", "D"];
+    box.innerHTML = `
+      <div class="quiz-header">
+        <span>Câu ${currentQ + 1} / ${quizData.length}</span>
+        <span>Điểm: ${score}</span>
+      </div>
+      <div class="question-text">${item.q}</div>
+      <div class="options">
+        ${item.options.map((opt, i) => `
+          <button class="option-btn" onclick="checkAnswer(${i}, this)">
+            <strong>${labels[i]}.</strong> ${opt}
+          </button>
+        `).join('')}
+      </div>
+      <div class="explain" id="explain-box"><strong>💡 Giải thích:</strong> ${item.explain}</div>
+      <button class="next-btn" id="next-btn" onclick="nextQuestion()">
+        ${currentQ === quizData.length - 1 ? "Xem kết quả" : "Câu tiếp theo →"}
+      </button>
+    `;
+    renderMath();
+  }
+
+  function checkAnswer(selected, btn) {
+    const item = quizData[currentQ];
+    const buttons = document.querySelectorAll('.option-btn');
+    buttons.forEach(b => b.disabled = true);
+
+    if (selected === item.answer) {
+      btn.classList.add('correct');
+      score++;
+    } else {
+      btn.classList.add('wrong');
+      buttons[item.answer].classList.add('correct');
+    }
+
+    document.getElementById('explain-box').style.display = 'block';
+    document.getElementById('next-btn').style.display = 'block';
+    renderMath();
+  }
+
+  function nextQuestion() {
+    currentQ++;
+    loadQuestion();
+  }
+
+  function restartQuiz() {
+    currentQ = 0;
+    score = 0;
+    loadQuestion();
+  }
+
+  // Khởi chạy ban đầu
+  window.addEventListener('DOMContentLoaded', () => {
+    renderFilters();
+    filterDocs("Tất cả");
+    loadQuestion();
+    setTimeout(renderMath, 300);
+  });
+</script>
+
+</body>
+</html>
